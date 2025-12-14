@@ -164,15 +164,79 @@ elif st.session_state.get("authentication_status") is True:
     # --- A. DASHBOARD ---
     if menu == "Dashboard":
         st.title("🛡️ Command Center")
-        st.markdown(f"### Welcome back, **{username}**")
-        
-        col1, col2, col3, col4 = st.columns(4)
-        col1.metric("Threat Level", "MODERATE", "Level 3")
-        col2.metric("Account Status", "Active", "Verified")
-        col3.metric("Scans Performed", "0", "New Account")
-        col4.metric("System Health", "98%", "Stable")
-        
-        st.info("System Ready. Select a tool from the sidebar.")
+        st.markdown(f"### Operator: **{name}** | Status: **ONLINE**")
+
+        # 1. CHECK FOR DATA (The "New User" Check)
+        # We look into the session state to see if a scan has happened yet.
+        if "last_scan_data" not in st.session_state or st.session_state["last_scan_data"] is None:
+            
+            # --- STATE: EMPTY / NEW USER ---
+            st.info("👋 **Welcome to Project Sentinel.** System is currently IDLE.")
+            
+            col1, col2, col3 = st.columns(3)
+            with col1:
+                st.metric(label="Threat Level", value="LOW", delta="System Safe")
+            with col2:
+                st.metric(label="Active Scans", value="0", delta="None")
+            
+            st.markdown("---")
+            st.warning("⚠️ No intelligence data available. Initialize the Scanner to begin.")
+            
+            # Button to redirect (conceptually)
+            st.markdown("👉 **Go to 'Network Scanner' in the sidebar to start your first mission.**")
+            
+        else:
+            # --- STATE: ACTIVE / DATA FOUND ---
+            # We pull the REAL data from the last scan
+            scan_data = st.session_state["last_scan_data"]
+            target_ip = scan_data.get("ip", "Unknown")
+            open_ports = len(scan_data.get("open_ports", []))
+            risk_score = scan_data.get("risk_score", 0)
+
+            # Determine Risk Label
+            risk_label = "SAFE"
+            if risk_score > 30: risk_label = "ELEVATED"
+            if risk_score > 70: risk_label = "CRITICAL"
+
+            # 1. TOP METRICS (Dynamic)
+            col1, col2, col3, col4 = st.columns(4)
+            with col1:
+                st.metric(label="Target IP", value=target_ip, delta="Active Target")
+            with col2:
+                st.metric(label="Risk Score", value=f"{risk_score}/100", delta=risk_label, delta_color="inverse")
+            with col3:
+                st.metric(label="Open Ports", value=open_ports, delta=f"{open_ports} Detected", delta_color="inverse")
+            with col4:
+                st.metric(label="Encryption", value="AES-256", delta="Secure")
+            
+            st.markdown("---")
+
+            # 2. TACTICAL CHARTS (Visualizing the Real Scan)
+            st.subheader(f"📡 Telemetry: {target_ip}")
+            
+            c1, c2 = st.columns(2)
+            
+            with c1:
+                st.markdown("#### 🛑 Open Port Distribution")
+                # If we have ports, show them. If not, show safe chart.
+                if open_ports > 0:
+                    # Create a simple dataframe from the open ports list
+                    port_numbers = [p['port'] for p in scan_data['open_ports']]
+                    services = [p['service'] for p in scan_data['open_ports']]
+                    
+                    chart_df = pd.DataFrame({"Port": services, "Count": [1]*len(services)})
+                    st.bar_chart(chart_df.set_index("Port"), color="#ff4b4b")
+                else:
+                    st.success("✅ No open ports detected on target.")
+
+            with c2:
+                st.markdown("#### 🌊 Live Traffic Simulation")
+                # We keep the simulation for 'Vibe' because real traffic needs a sniffer
+                chart_data = pd.DataFrame(
+                    np.random.randn(20, 3) + [10, 10, 10], 
+                    columns=['Inbound', 'Outbound', 'Malicious']
+                )
+                st.area_chart(chart_data, color=["#00d4ff", "#00ff00", "#ff0000"])
 
     # --- B. AI SECURITY ANALYST ---
     elif menu == "AI Security Analyst":

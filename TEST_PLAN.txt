@@ -1,0 +1,65 @@
+============================================================
+              VULNERABILITY SCANNER - TEST PLAN
+============================================================
+
+OBJECTIVE
+---------
+To verify that the scanner correctly identifies open ports and 
+matches them against the vulnerability rules defined in vuln_rules.py.
+
+SCENARIO 1: The "Sanity Check" (Scanme)
+---------------------------------------
+Nmap provides a free service specifically for testing scanners.
+
+1. Run the scanner:
+   python main.py
+
+2. Enter Target:
+   scanme.nmap.org
+
+3. Expected Output:
+   - The scanner should find open ports (usually Port 22/SSH, Port 80/HTTP).
+   - It should generate a report.
+   - Note: Since scanme.nmap.org is secure, the "Severity" might be low,
+     but it proves the connectivity works.
+
+SCENARIO 2: The "Vulnerable" Test (Localhost)
+---------------------------------------------
+To see a "HIGH" severity warning, we need to simulate a bad server.
+(This requires running a service on your own machine).
+
+1. Setup (Optional):
+   - If you have Python installed, open a NEW terminal window.
+   - Run a simple HTTP server on port 8080:
+     python -m http.server 8080
+
+2. Run the scanner in your main terminal:
+   python main.py
+
+3. Enter Target:
+   127.0.0.1  (This is your local computer)
+
+4. Expected Output:
+   - The scanner should find Port 8080 open.
+   - If you added a rule for HTTP/8080 in vuln_rules.py, it will appear
+     in the report.
+
+SCENARIO 3: The "Broken" Test (Invalid IP)
+------------------------------------------
+To verify error handling (so the app doesn't crash).
+
+1. Run the scanner:
+   python main.py
+
+2. Enter Target:
+   999.999.999.999
+
+3. Expected Output:
+   - The tool should print an error message (e.g., "Host seems down" or 
+     "Invalid IP") and exit gracefully without crashing with code errors.
+
+NOTES FOR THE TEAM
+------------------
+- Do not scan random websites (Facebook, Amazon, etc.). It is often 
+  illegal and they will block your IP.
+- Use 'scanme.nmap.org' for all external testing.

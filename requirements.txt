@@ -4,3 +4,9 @@ PyYAML
 python-nmap
 boto3
 requests
+pandas
+numpy
+fpdf
+matplotlib
+seaborn
+python-nmap
