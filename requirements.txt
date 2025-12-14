@@ -10,3 +10,4 @@ fpdf
 matplotlib
 seaborn
 python-nmap
+plotly
